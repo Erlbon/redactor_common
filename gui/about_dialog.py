@@ -26,15 +26,22 @@ its siblings, without having to go compare files by hand.
 shape as `component_versions`, e.g. {"redactor_common": "https://..."})
 turn the version line into clickable links back to the source -- for a
 person looking at a build wondering "where did this come from".
+
+The bottom row carries the erlbon maker's mark (decision 13, 2026-11-30):
+"made by erlbon" on the left, the solid mark in the bottom-right corner,
+both opening https://erlbon.github.io. The mark is embedded in
+gui/erlbon_mark_data.py, so no app's PyInstaller spec needs a datas entry.
 """
 
 from __future__ import annotations
 
+import base64
 import os
 
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QPixmap, QTextDocument
-from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QTextBrowser, QVBoxLayout
+from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QTextBrowser, QVBoxLayout
+from redactor_common.gui.erlbon_mark_data import MARK_PNG_BASE64
 from redactor_common.gui.owned_dialog import OwnedDialog
 
 
@@ -147,7 +154,61 @@ class AboutDialog(OwnedDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.accept)
         buttons.accepted.connect(self.accept)
-        layout.addWidget(buttons)
+
+        # The maker's mark (Erlend, 2026-11-30, decision 13): the bottom row has "made by erlbon" on the left and the
+        # mark in the bottom-right corner; both open the landing site.
+        bottom = QHBoxLayout()
+        made_by = QLabel(f'<a href="{ERLBON_URL}">made by erlbon</a>')
+        made_by.setTextFormat(Qt.TextFormat.RichText)
+        made_by.setOpenExternalLinks(True)
+        made_by.setToolTip(ERLBON_URL)
+        bottom.addWidget(made_by)
+        bottom.addStretch(1)
+        bottom.addWidget(buttons)
+        mark = _MarkLabel(self)
+        if mark.has_mark:
+            bottom.addWidget(mark)
+        layout.addLayout(bottom)
+
+
+ERLBON_URL = "https://erlbon.github.io"
+MARK_SIZE = 24  # logical pixels
+
+
+def erlbon_mark_pixmap(dark_background: bool, device_pixel_ratio: float = 1.0) -> QPixmap:
+    """The solid erlbon mark at MARK_SIZE logical px: white on a dark background, black on a light one.
+    Uses the 48 px source on high-DPI screens. An empty QPixmap if the embedded data cannot be read."""
+    colour = "white" if dark_background else "black"
+    source = 48 if device_pixel_ratio > 1.0 else 24
+    pixmap = QPixmap()
+    if not pixmap.loadFromData(base64.b64decode("".join(MARK_PNG_BASE64[(colour, source)])), "PNG"):
+        return QPixmap()
+    side = round(MARK_SIZE * device_pixel_ratio)
+    if pixmap.width() != side:
+        pixmap = pixmap.scaled(side, side, Qt.AspectRatioMode.KeepAspectRatio,
+                               Qt.TransformationMode.SmoothTransformation)
+    pixmap.setDevicePixelRatio(device_pixel_ratio)
+    return pixmap
+
+
+class _MarkLabel(QLabel):
+    """The mark as a clickable picture that opens ERLBON_URL in the system browser."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        dark = self.palette().window().color().lightness() < 128
+        ratio = parent.devicePixelRatioF() if parent is not None else 1.0
+        pixmap = erlbon_mark_pixmap(dark, ratio)
+        self.has_mark = not pixmap.isNull()
+        self.setPixmap(pixmap)
+        self.setToolTip(f"erlbon: {ERLBON_URL}")
+        self.setAccessibleName("erlbon")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt's name
+        if event.button() == Qt.MouseButton.LeftButton:
+            QDesktopServices.openUrl(QUrl(ERLBON_URL))
+        super().mouseReleaseEvent(event)
 
 
 class ChangelogDialog(OwnedDialog):

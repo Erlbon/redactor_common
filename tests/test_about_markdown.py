@@ -41,3 +41,43 @@ def test_markdown_links_and_formatting_still_render():
     browser = _markdown_browser("A [link](https://example.com) and **bold**.")
     assert "link" in browser.toPlainText()
     assert "https://example.com" in browser.toHtml()
+
+
+def test_the_erlbon_mark_loads_in_both_colours_and_sizes():
+    from redactor_common.gui.about_dialog import MARK_SIZE, erlbon_mark_pixmap
+
+    for dark in (False, True):
+        for ratio in (1.0, 2.0):
+            pixmap = erlbon_mark_pixmap(dark, ratio)
+            assert not pixmap.isNull()
+            assert pixmap.width() == round(MARK_SIZE * ratio)
+            assert pixmap.deviceIndependentSize().width() == MARK_SIZE
+
+
+def test_the_mark_is_black_on_light_and_white_on_dark():
+    from redactor_common.gui.about_dialog import erlbon_mark_pixmap
+
+    def darkest_opaque(pixmap):
+        image = pixmap.toImage()
+        values = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
+        opaque = [c.lightness() for c in values if c.alpha() > 200]
+        return sum(opaque) / len(opaque)
+
+    assert darkest_opaque(erlbon_mark_pixmap(False)) < 64
+    assert darkest_opaque(erlbon_mark_pixmap(True)) > 192
+
+
+def test_about_dialog_has_made_by_erlbon_and_the_mark_in_the_bottom_row(tmp_path):
+    from PyQt6.QtWidgets import QLabel
+
+    from redactor_common.gui.about_dialog import ERLBON_URL, AboutDialog, _MarkLabel
+
+    about = tmp_path / "ABOUT.md"
+    about.write_text("Hello.", encoding="utf-8")
+    dialog = AboutDialog("Test", "2026-12-01#01", "", "", str(about))
+    bottom = dialog.layout().itemAt(dialog.layout().count() - 1).layout()
+    widgets = [bottom.itemAt(i).widget() for i in range(bottom.count()) if bottom.itemAt(i).widget()]
+    assert isinstance(widgets[0], QLabel) and "made by erlbon" in widgets[0].text()
+    assert ERLBON_URL in widgets[0].text() and widgets[0].openExternalLinks()
+    assert isinstance(widgets[-1], _MarkLabel) and widgets[-1].has_mark
+    assert ERLBON_URL in widgets[-1].toolTip()
