@@ -56,7 +56,7 @@ shows under its own version line, via `component_versions`) and
 `pyproject.toml`'s `version` (the same date, PEP 440-formatted for pip:
 `YYYY.M.D.NN`).
 
-Currently: `2026-12-01#01` (the About box gets the erlbon maker's mark: a bottom row with "made by erlbon" on the
+Currently: `2026-12-11#01` (the new erlbon mark: E and B joined at the top). `2026-12-01#01` (the About box gets the erlbon maker's mark: a bottom row with "made by erlbon" on the
 left and the solid mark, black on light and white on dark, in the bottom-right corner; both open
 https://erlbon.github.io; the mark is embedded in `gui/erlbon_mark_data.py`, so no app spec changes). `2026-11-28#01` (videoredactor review cards 82 and 83: the Identical duplicate tier is described as
 "The contents were checked and match." and is only for a full hash or full compare, not a sampled fingerprint;
