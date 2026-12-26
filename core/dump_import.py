@@ -1007,9 +1007,9 @@ class SqliteBuilder:
             # was lost because the old database was still open. It is kept under its .partial name instead.
             self._finished = True
             raise DumpImportError(
-                f"Couldn't replace {os.path.basename(self.dest)} -- is it open in another program? ({exc}) "
-                f"The new database is kept as {self.partial}: close the program that uses the old one, then "
-                f"rename it to {os.path.basename(self.dest)}, or import again."
+                f"Couldn't replace {os.path.basename(self.dest)}. Another program possibly has it open. ({exc}) "
+                f"The new database is kept as {self.partial}. Close the program that uses the old database. Then "
+                f"rename the new file to {os.path.basename(self.dest)}, or import again."
             ) from exc
         self._finished = True
         return dict(self.counts)

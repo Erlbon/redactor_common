@@ -22,7 +22,7 @@ built the file name `accipio-setup-setup.exe`, which no release had, and the upd
 
 And two that would have bitten next: the family has **two incompatible restart switches** (`/RESTARTAPP=1`,
 which only Dossier's installer reads, and Accipio's `/relaunch=yes`), and the **release scripts live only on
-one laptop** (`C:\Dev\_shared-tools`, not in git). Three apps also announce a Linux download that their
+one laptop** (not in git). Three apps also announce a Linux download that their
 latest release does not have.
 
 ## The design

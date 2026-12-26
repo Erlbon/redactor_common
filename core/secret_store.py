@@ -423,7 +423,7 @@ def migrate_legacy_secret(app: str, name: str, read_legacy: Callable[[], str],
     return True
 
 
-# -- the family's shared keys (2026-11-06, Erlend: one key per service for every Redactor) ----------------------
+# -- the family's shared keys (2026-11-06: one key per service for every Redactor) ----------------------
 #
 # A key used to live under each app's own name (discogs_token@redactor/mp3redactor AND
 # discogs_token@redactor/folderredactor ...): a new key had to be entered in every app that used it. Now one entry

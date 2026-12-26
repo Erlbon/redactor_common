@@ -6,7 +6,7 @@ The data model behind the shared "Find Duplicates" review dialog
 candidates looks like, how confident each kind of match is, and how a
 user's "these are not duplicates" decision is remembered.
 
-Policy (Erlend, 2026-10-01): duplicates are NOT errors. The same book can
+Policy (2026-10-01): duplicates are NOT errors. The same book can
 legitimately exist twice (two editions, a wrongly assigned ISBN), and the
 same recording on several releases is normal. So everything here serves
 a REVIEW aid -- candidates with the reason they matched, never a verdict:

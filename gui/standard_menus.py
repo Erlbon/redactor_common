@@ -5,7 +5,7 @@ The standard menu SKELETON: every Redactor app's menu bar is
 File, Edit, View, <app menus...>, Tools, Help (no Window menu: all four
 are single-window apps), with the shared actions in the same places under
 the same labels (core/labels.py) and shortcuts (gui/standard_shortcuts.py).
-The approved design is in the family's menu-skeleton proposal; README
+The approved design is in the family's menu-skeleton proposal; docs/REFERENCE.md
 "Standard menu skeleton" has the short version and the migration order.
 
 This module sits ALONGSIDE gui/menu_builder.build_menu_bar(), which keeps

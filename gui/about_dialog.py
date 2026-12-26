@@ -155,7 +155,7 @@ class AboutDialog(OwnedDialog):
         buttons.rejected.connect(self.accept)
         buttons.accepted.connect(self.accept)
 
-        # The maker's mark (Erlend, 2026-11-30, decision 13): the bottom row has "made by erlbon" on the left and the
+        # The maker's mark (2026-11-30, decision 13): the bottom row has "made by erlbon" on the left and the
         # mark in the bottom-right corner; both open the landing site.
         bottom = QHBoxLayout()
         made_by = QLabel(f'<a href="{ERLBON_URL}">made by erlbon</a>')

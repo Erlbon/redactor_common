@@ -64,9 +64,9 @@ MEMBER_ROLE = Qt.ItemDataRole.UserRole
 GROUP_ROLE = Qt.ItemDataRole.UserRole + 1
 
 POLICY_TEXT = (
-    "Duplicates are not always mistakes: two editions of a book, or one recording on several "
-    "releases, can be perfectly legitimate. <b>You decide what to keep</b> -- nothing is "
-    "selected, and nothing is changed until you choose an action below."
+    "Duplicates are not always mistakes. For example, you can have two editions of a book, or one "
+    "recording on several releases. <b>You decide what to keep.</b> Nothing is selected, and "
+    "nothing changes until you choose an action below."
 )
 EMPTY_TEXT = "No groups of possible duplicates to review."
 _MAX_LISTED = 10   # files named in the confirm / failure messages

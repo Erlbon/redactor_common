@@ -71,9 +71,9 @@ class ManageListDialog(OwnedDialog):
 
         layout = QVBoxLayout(self)
         info = QLabel(
-            "Built-in defaults are marked \"(built-in)\". Removing one just hides it "
-            "from this list -- it's not deleted, and \"Restore Hidden Defaults\" brings "
-            "back everything hidden this way. Custom entries you remove are gone for good."
+            "Built-in entries are marked \"(built-in)\". If you remove one, it is only hidden. "
+            "\"Restore Hidden Defaults\" shows all the hidden entries again. If you remove an "
+            "entry that you added, it is deleted and you cannot get it back."
         )
         info.setWordWrap(True)
         layout.addWidget(info)

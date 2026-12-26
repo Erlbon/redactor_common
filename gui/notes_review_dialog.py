@@ -2,7 +2,7 @@
 redactor_common/gui/notes_review_dialog.py
 
 The REVIEW PAGE for folder notes, shared by every app and media type that writes them. Its template is mp3redactor's page,
-the one used on real libraries (2026-11-06, Erlend: "the true notes capabilities ... the template for others"); what only
+the one used on real libraries (2026-11-06: "the true notes capabilities ... the template for others"); what only
 some media types have is switched on through ReviewHooks. The rules are core/notes_review.py's ReviewSession; the
 proposals come from the app's engine. Nothing here touches the network on the GUI thread: a rebuild after a person's
 choice runs in run_busy(), the best guesses under run_work_with_progress().
@@ -717,9 +717,9 @@ class NotesReviewDialog(OwnedDialog):
         self.untick_all_button = _button("Untick all")
         self.tick_guesses_button = _button("Tick best guesses")
         self.tick_guesses_button.setToolTip(
-            "Uncertain matches that have a candidate and a clear level: use the top candidate and tick them. "
-            "RISK: the match was not confirmed by what is in your folders, so a note may describe the wrong one. "
-            "They are still written as drafts (status: draft) and nothing is written until you click Write.")
+            "Uses the best candidate for each uncertain match that has a clear level, and ticks it. "
+            "RISK: your folders do not confirm these matches, so a note can describe the wrong one. "
+            "The notes are drafts (status: draft). Nothing is written until you click Write.")
         self.tick_guesses_button.setVisible(self.hooks.best_guess is not None)
         self.tick_guesses_button.clicked.connect(self._tick_best_guesses)
         self.tick_all_button.clicked.connect(self._tick_all)

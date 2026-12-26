@@ -27,11 +27,9 @@ from __future__ import annotations
 WINERROR_FILENAME_TOO_LONG = 206
 
 PATH_TOO_LONG_MESSAGE = (
-    "This file's path is too long for Windows to write to (it's over the "
-    "260-character limit most Windows systems still enforce by default). "
-    "Saving again won't help without moving the book -- shorten the folder "
-    "path it lives in, or move it somewhere with a shorter path, then try "
-    "again."
+    "The path of this file is too long for Windows. The limit is usually "
+    "260 characters. Move the file to a folder with a shorter path, or give "
+    "its folders shorter names. Then save again."
 )
 
 

@@ -219,7 +219,7 @@ def test_dialog_header_states_policy_and_does_not_mutate_input():
     groups = [group("a", dup.TIER_STRONG, "a", "b")]
     dlg = make(groups, intro_text="Same ISBN.")
     text = dlg.summary_label.text()
-    assert "not always mistakes" in text and "Same ISBN." in text and "nothing is" in text
+    assert "not always mistakes" in text and "Same ISBN." in text and "nothing changes" in text
     assert dlg.windowTitle() == "Find Duplicates"
     assert len(groups[0].members) == 2
 

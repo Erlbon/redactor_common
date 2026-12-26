@@ -148,10 +148,10 @@ class NotesScopeDialog(OwnedDialog):
         self.hint_label.setVisible(False)
         layout.addWidget(self.hint_label)
         self.outdated_box = QCheckBox(OUTDATED_CHECK_TEXT)  # never on by itself, never remembered
-        self.outdated_box.setToolTip("Lists the notes this app wrote in an older shape that nobody edited, and the notes "
-                                     "of the first versions (no stamp: it cannot be known whether you edited them), "
-                                     "as updates you can compare and replace one by one. A note you edited, or one "
-                                     "this app did not write, is never listed.")
+        self.outdated_box.setToolTip("Also lists notes in an older form that this app wrote. You can compare and replace "
+                                     "them one by one. A note that you edited, or that this app did not write, is not "
+                                     "listed. Exception: for notes from the first versions of the app, the app cannot "
+                                     "know if you edited them. It lists them all.")
         layout.addWidget(self.outdated_box)
         self.include_box = QCheckBox("Include subfolders")
         self.include_box.setChecked(include_subfolders)

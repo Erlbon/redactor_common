@@ -21,7 +21,7 @@ def compile_pattern(search: str, use_regex: bool, case_sensitive: bool) -> re.Pa
     try:
         return re.compile(pattern_text, flags)
     except re.error as exc:
-        raise SearchReplaceError(f"Invalid search pattern: {exc}") from exc
+        raise SearchReplaceError(f"The search pattern is not correct: {exc}") from exc
 
 
 def apply_replace(
