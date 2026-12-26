@@ -4,7 +4,7 @@ redactor_common/gui/remove_or_delete.py
 The Delete key in an app that can delete files. Pressing Delete on a list of
 files most people expect the files to go (Explorer does that), while the
 family's Delete key used to mean Remove from List only, which leaves the file
-on disk (Erlend, 2026-11-26: "This is probably not the instinctive behaviour.
+on disk (2026-11-26: "This is probably not the instinctive behaviour.
 At the least, we should ask the user"). So in an app that has Delete Files,
 the Delete key asks which of the two is meant:
 

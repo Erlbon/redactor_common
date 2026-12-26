@@ -8,7 +8,7 @@ no leading zeros on month/day/counter).
 The date/counter rule itself lives in core/version_bump.py, shared with
 every consuming project's own bump_version.py.
 
-Run this, then tag and push -- see README.md's "Releasing a new
+Run this, then tag and push -- see README.md's "Release a new
 version" section for the full steps each consuming project's
 requirements.txt pin depends on.
 """

@@ -1,29 +1,24 @@
-# The Redactor suite — overview
+# The Redactor apps: overview
 
-A single-file orientation to the whole suite, written for the "The
-Redactor suite" Claude Project and for anyone new to the code. It
-summarizes; the repos are the source of truth. Last updated 2026-09-24.
+A short description of the apps and how they fit together, for anyone new to the code.
+The repositories have the full and current details.
 
 ## What it is
 
-Four PyQt6 Windows desktop apps for bulk-editing file metadata in the
-style of mp3tag (load a folder into a table, select many files, edit
-fields for all of them at once), plus the library they share. The
-public site is [erlbon.github.io](https://erlbon.github.io). A
-Linux/macOS port is a planned goal.
+Desktop programs for Windows and Linux that edit the details (metadata) of many files at once.
+You open a folder in a table, select files, and edit the fields of all of them together.
+A version for macOS is planned. The public site is [erlbon.github.io](https://erlbon.github.io).
 
-| Repo | What it edits | Version |
-|---|---|---|
-| [epubredactor](https://github.com/Erlbon/epubredactor) | EPUB metadata, aimed at preparing books for Kobo e-readers | 2026-09-23#02 |
-| [mp3redactor](https://github.com/Erlbon/mp3redactor) | MP3 (ID3v2) tags, plus integrity/BPM/key/loudness checks | 2026-09-23#03 |
-| [videoredactor](https://github.com/Erlbon/videoredactor) | MP4/M4V and MKV metadata | 2026-09-23#02 |
-| [cbzredactor](https://github.com/Erlbon/cbzredactor) | `ComicInfo.xml` inside CBZ comic archives | 2026-09-23#02 |
-| [redactor_common](https://github.com/Erlbon/redactor_common) | Shared GUI and core code, pip-installed by every app | 2026-09-23#02 (tag `2026-09-23-02`) |
-
-Supporting repos: [redactor-build-tools](https://github.com/Erlbon/redactor-build-tools)
-(Docker toolchain for Linux builds, not yet tested end to end) and
-[erlbon.github.io](https://github.com/Erlbon/erlbon.github.io) (the
-landing page).
+| Repository | What it is for |
+|---|---|
+| [cbzredactor](https://github.com/Erlbon/cbzredactor) | `ComicInfo.xml` in CBZ comic files |
+| [epubredactor](https://github.com/Erlbon/epubredactor) | EPUB books, with help for Kobo e-readers |
+| [folderredactor](https://github.com/Erlbon/folderredactor) | Folder notes for Pluteus, and clean-up of folder trees |
+| [mp3redactor](https://github.com/Erlbon/mp3redactor) | MP3 tags, and checks of the files |
+| [videoredactor](https://github.com/Erlbon/videoredactor) | MP4, M4V and MKV files |
+| [redactor_common](https://github.com/Erlbon/redactor_common) | The library that all the apps share |
+| [redactor-build-tools](https://github.com/Erlbon/redactor-build-tools) | Linux builds, and a Python environment for each app |
+| [erlbon.github.io](https://github.com/Erlbon/erlbon.github.io) | The public site |
 
 ## The apps
 
@@ -52,7 +47,6 @@ Cover art: Cover column with lazy thumbnails, resizable panel preview,
 set from an image file or from each file's folder image (`cover.jpg`,
 `folder.jpg`, ...), remove, export. Also Import & Convert to MP3,
 Rename/Export, Parse Filename, Auto-Numbering. Tags via `mutagen`.
-Releases do not bundle the external tools.
 
 ### videoredactor
 MP4/MKV metadata with a Content Type filter (Movie / TV / Music Video /
@@ -85,7 +79,7 @@ dialogs, `main.py` is the entry point, and tests live in `tests/`
 Each app pins redactor_common to a release tag in `requirements.txt`:
 
 ```
-redactor_common @ git+https://github.com/Erlbon/redactor_common.git@2026-09-23-02
+redactor_common @ git+https://github.com/Erlbon/redactor_common.git@YYYY-MM-DD-NN
 ```
 
 Settings live in an app-prefixed `.ini` next to the executable (or the
@@ -125,8 +119,7 @@ builds use PyInstaller with a `.spec` file (`build_exe.bat`).
   auto-numbering, overwrite review, lookup (`LookupDialogBase`), quick
   pick, list management, single-file rename.
 
-The module tables in the README, along with its adoption matrix
-(which app uses what), give the full detail.
+[REFERENCE.md](REFERENCE.md) describes every module.
 
 ## Conventions (from the redactor-conventions skill)
 
@@ -156,66 +149,17 @@ The module tables in the README, along with its adoption matrix
 
 ## Release process
 
-For redactor_common:
-1. `python bump_version.py`, update the README's "Currently:" line.
-2. Commit, then `git tag YYYY-MM-DD-NN` (the `#` becomes `-`).
-3. Push main and the tag.
-
-Then in each app:
-1. Bump the pin.
-2. Run the tests.
-3. `python bump_version.py`, add a changelog entry.
-4. Commit and push.
-
-Always push redactor_common and its tag before the apps, or a fresh
-install of an app fails.
-
-Building and publishing GitHub Releases uses `release.ps1` /
-`release-<app>.ps1` / `release-all.ps1` in a machine-local
-`_shared-tools` folder that is deliberately not in git, together with a
-hand-placed `upx.exe`.
+- **redactor_common:** see "Release a new version" in the [README](../README.md).
+- **An app:** see [update-framework.md](update-framework.md).
 
 ## Testing
 
-`pytest` in each repo. GUI tests run headless with
-`QT_QPA_PLATFORM=offscreen`. As of 2026-09-24, some tests fail for
-reasons that predate recent work and depend on the machine:
-- cbz: 2 scroll-wheel tests.
-- epub: 1 dialog-layout test.
-- mp3: 5 lyrics-fetcher tests and 2 "mp3val missing" tests. These
-  depend on installed packages and tools.
-
-Everything else passes:
-
-| Repo | Passing tests |
-|---|---|
-| redactor_common | 99 |
-| cbz | 205 |
-| epub | 519 |
-| mp3 | 185 |
-| video | 327 |
-
-## Open items and known gaps
-
-- epub's Parse Filename dialog runs on the shared engine but keeps its
-  own dialog for its cross-file checks; promoting those into the shared
-  dialog is the natural next step.
-- video's Genre/Language editor is a simpler design than the shared
-  list-management dialog; choose one deliberately.
-- video's TMDB/TheTVDB dialogs are an interactive search-and-pick flow,
-  not the shared batch lookup dialog (their HTTP code is shared).
-- "Hiding a column also hides its panel field" exists separately in cbz
-  and video.
-- mp3 has no Search/Replace or Case Conversion yet.
-- Embedding a large cover image into many MP3s isn't downscaled; an
-  optional resize on import would help.
-- videoredactor has no README.md (it has ABOUT.md and BUILD.md).
-- redactor-build-tools' Linux build hasn't been verified end to end.
+Run `pytest` in each repository. Without a screen, set `QT_QPA_PLATFORM=offscreen` first.
 
 ## Where to look
 
 - Suite-wide conventions: `redactor_common/.claude/skills/redactor-conventions/SKILL.md`
-- Shared-code detail and adoption: `redactor_common/README.md`
-- Per-app setup and domain notes: each repo's `CLAUDE.md`
-- Per-app features: `README.md` (epub, mp3, cbz), `ABOUT.md` (video)
-- History: each repo's `CHANGELOG.md`
+- Shared code: [REFERENCE.md](REFERENCE.md)
+- Setup and rules of an app: `CLAUDE.md` in its repository
+- What an app does: its `README.md`
+- History: `CHANGELOG.md` in each repository

@@ -2,7 +2,7 @@
 redactor_common/core/labels.py
 
 Canonical menu-label constants for the shared vocabulary of the Redactor
-apps (the "menu skeleton", see README "Standard menu skeleton"). Apps
+apps (the "menu skeleton", see docs/REFERENCE.md "Standard menu skeleton"). Apps
 import these instead of retyping a label, so "Open Files…" is spelled,
 capitalised and given its mnemonic the same way in all four.
 

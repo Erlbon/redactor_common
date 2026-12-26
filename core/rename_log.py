@@ -233,9 +233,9 @@ class RenameLog:
             name = os.path.basename(new)
             if (_key(old), _key(new)) in trashed:
                 result.problems.append(
-                    f"{name}: was copied across drives and its original is in the Recycle Bin, so it "
-                    f"can't be moved back -- it stays at {new}; restore the original from the Recycle "
-                    "Bin and delete the copy to undo this one"
+                    f"{name}: this file was copied to another drive, and the original is in the Recycle Bin. "
+                    f"The copy stays at {new}. To undo this move, restore the original from the "
+                    "Recycle Bin, then delete the copy"
                 )
                 continue
             if not os.path.exists(new):

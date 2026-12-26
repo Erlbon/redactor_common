@@ -8,8 +8,8 @@ description: Family-wide conventions for the Redactor apps (epubredactor, mp3red
 The Redactor family is five sibling PyQt6 Windows desktop apps --
 **epubredactor**, **mp3redactor**, **videoredactor**, **cbzredactor** --
 sharing one library, **redactor_common**, plus two supporting repos:
-**redactor-build-tools** (a Docker-based Linux build toolchain, still
-untested end-to-end) and the public landing page at erlbon.github.io. All
+**redactor-build-tools** (a Docker-based Linux build toolchain and the
+per-repo test and build environments) and the public landing page at erlbon.github.io. All
 are real repos under `Erlbon/` on GitHub, cloned at `C:\Dev\<name>`.
 
 **The fact that shapes everything below: other Claude Code sessions edit
@@ -36,7 +36,7 @@ pushing; if it's genuinely diverged, resolve that first.
 
 ## Merge straight to main (one developer)
 
-There is one developer on these repos and no reviewer (Erlend,
+There is one developer on these repos and no reviewer (
 2026-09-28: "auto-merge the redactor branches. We are only one
 developer."). Finished work that passes its tests goes into `main` and
 is pushed, not left on a branch or in a PR waiting for review. Work on
@@ -47,7 +47,7 @@ check the Windows CI run on `main`. Everything else here still applies
 
 ## Lookups live in the right-click menu too
 
-Erlend, 2026-09-30: every lookup must be reachable from the file
+Decision of 2026-09-30: every lookup must be reachable from the file
 table's right-click menu, not only the menu bar. Anything in an app's
 Import/lookup menu that acts on the selected files (TMDB, TheTVDB,
 OpenSubtitles, Comic Vine, GCD, Bedetheque, ComicRack, Google Books,
@@ -86,7 +86,7 @@ one of these four repos, check: did this batch of commits bump
 its own commit, before considering the work done -- don't defer it to
 "whenever a release happens next."
 
-## No label wider than 80% of the screen (Erlend, 2026-10-18)
+## No label wider than 80% of the screen (2026-10-18)
 
 A QLabel whose natural single-line width would exceed 80% of the screen's available width MUST word-wrap
 (`setWordWrap(True)`), so text never runs off the window. Trigger: epubredactor's Remove Running Headers dialog
@@ -96,7 +96,7 @@ event filter wrapping labels on Show; `run_app()` installs it, apps with their o
 `lint_label_wrap(folder)` (flags long inline `addWidget(QLabel("..."))` with no `setWordWrap`; exempt a line with
 `# wrap-ok: <reason>`). Short labels are never wrapped. Still wrap long intro labels explicitly in the dialog code.
 
-## Icons instead of text where possible (Erlend, 2026-11-19)
+## Icons instead of text where possible (2026-11-19)
 
 Prefer an icon to a text label on a button wherever an icon can carry the meaning (back, forward, play/use,
 stop, cancel, add, remove, search...). Trigger: cbzredactor's Comic Vine lookup, whose six long text buttons
@@ -183,16 +183,15 @@ simply never part of the checklist when each dialog was built.
 
 If a fix or feature belongs in more than one app, it belongs in
 `redactor_common`, not copy-pasted into each app separately -- avoiding
-exactly that kind of drift is the entire reason this package exists (see
-its own README for the vendored-copies history that motivated the
-switch). The sequence:
+exactly that kind of drift is the entire reason this package exists. Before
+it was a pip package, each app had its own copy, and a bug fixed in one
+copy stayed in the others. The sequence:
 
 1. Build and verify the change in `redactor_common` itself.
 2. Bump its version: `python bump_version.py` in that repo (writes
    `core/version.py`'s `REDACTOR_COMMON_VERSION`, format `YYYY-MM-DD#NN`).
-3. Update `README.md` -- its "Currently:" version line, plus a table
-   row or section for the change if it's something a consuming project
-   would need to know about.
+3. Add the version and its changes to `CHANGELOG.md`. If a consuming project
+   needs to know about it, also update `docs/REFERENCE.md`.
 4. Commit, tag (`git tag YYYY-MM-DD-NN`, matching the version with `#`
    turned into `-`), push commit and tag.
 5. In each app that needs the change: bump its `requirements.txt` pin

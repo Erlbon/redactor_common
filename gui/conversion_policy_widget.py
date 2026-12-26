@@ -78,7 +78,7 @@ class ConversionPolicyWidget(QWidget):
         form.addRow("Leave files modified in the last:", self._recent)
         originals_layout.addLayout(form)
         note = QLabel("Container fixes and Join Files always use the quarantine: they write an undo log, which the "
-                      "Recycle Bin cannot honour.")
+                      "Recycle Bin does not support.")
         note.setWordWrap(True)
         originals_layout.addWidget(note)
         layout.addWidget(originals_box)

@@ -167,7 +167,7 @@ class RenamePatternDialog(OwnedDialog):
         self.ascii_cb = QCheckBox("ASCII-safe filenames (é → e, æ → ae, ø → o; other symbols dropped)")
         self.ascii_cb.setToolTip(
             "Only plain ASCII letters, digits and punctuation in the new names -- for old file "
-            "systems, network shares, e-readers, car stereos and sync tools that mangle anything else."
+            "systems, network shares, e-readers, car stereos and sync tools that cannot show other characters."
         )
         self.ascii_cb.setChecked(self._initial_ascii_only)
         self.ascii_cb.toggled.connect(self._on_ascii_toggled)

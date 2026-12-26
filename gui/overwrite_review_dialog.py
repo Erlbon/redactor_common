@@ -93,11 +93,9 @@ class OverwriteReviewDialog(OwnedDialog):
 
         layout = QVBoxLayout(self)
         info = QLabel(
-            "Review every field this would change before applying. A field "
-            "that would overwrite an existing value (red, current value) starts unticked -- tick "
-            "it to accept the new value (green), or leave it to keep what's already "
-            "there. A field that's currently blank starts ticked, since "
-            "there's nothing to lose."
+            "These fields will change. Only the ticked fields are applied. If a field already has "
+            "a value (red), it is not ticked: tick it to use the new value (green). If a field is "
+            "empty, it is ticked."
         )
         info.setWordWrap(True)
         layout.addWidget(info)

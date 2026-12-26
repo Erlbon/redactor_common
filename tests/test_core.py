@@ -76,7 +76,7 @@ def test_save_errors():
         pass
     e = FakeErr("path too long")
     assert save_errors.is_path_too_long_error(e) is True
-    assert "shorten" in save_errors.describe_save_error(e)
+    assert "shorter" in save_errors.describe_save_error(e)
     assert save_errors.describe_save_error(ValueError("other")) == "other"
 
 def test_error_summary():

@@ -8,7 +8,7 @@ rename_file_on_disk() (already generic: a plain path string in, no
 project-specific item type needed) with the QInputDialog prompt and
 QMessageBox error reporting every consuming project was independently
 re-writing -- epubredactor had its own local copy (still does, not yet
-migrated -- see this repo's README "Still open" section), then
+migrated -- see "Still open" in docs/ADOPTION.md), then
 mp3redactor wrote a near-identical one from scratch. This repo's own
 context_menu.py docstring already anticipated exactly this call
 (`lambda: self.rename_single_file(books[0])`) without a shared
