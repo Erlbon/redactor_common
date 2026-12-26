@@ -22,6 +22,8 @@ import time
 import uuid
 from typing import Callable
 
+from redactor_common.core.long_paths import literal, needs_literal
+
 
 class TrashError(Exception):
     pass
@@ -118,7 +120,7 @@ def move_to_fallback_folder(path: str, folder: str) -> str:
     folder = str(folder or "").strip()
     if not folder:
         raise TrashError("no fallback folder is set, so the original was kept")
-    drive, rel = os.path.splitdrive(os.path.abspath(path))
+    drive, rel = os.path.splitdrive(path if os.path.isabs(path) else os.path.abspath(path))  # (abspath cuts a trailing dot)
     rel = rel.lstrip(chr(92) + "/")
     if _is_unc(path):
         # //server/share/dir/file -> share/dir/file
@@ -127,15 +129,15 @@ def move_to_fallback_folder(path: str, folder: str) -> str:
     dated = os.path.join(folder, time.strftime("%Y-%m-%d"))
     target = os.path.normpath(os.path.join(dated, rel))
     try:
-        os.makedirs(os.path.dirname(target), exist_ok=True)
+        os.makedirs(literal(os.path.dirname(target)), exist_ok=True)
         stem, ext = os.path.splitext(target)
         n = 2
-        while os.path.lexists(target):
+        while os.path.lexists(literal(target)):
             target = f"{stem} ({n}){ext}"
             n += 1
-        if os.path.lexists(target):
+        if os.path.lexists(literal(target)):
             raise FileExistsError(target)
-        _move_whole(path, target)
+        _move_whole(literal(path), literal(target))
     except OSError as exc:
         raise TrashError(f"couldn't move it to the fallback folder {folder}: {exc}") from exc
     return target
@@ -209,6 +211,13 @@ def move_to_trash(path: str, fallback_folder: str | None = None) -> None:
             "the Recycle Bin is not available on this drive (network share or removable "
             "disk: the shell would delete permanently), so the original was kept"
         )
+    if needs_literal(path):  # the shell drops the dot: it finds nothing, or trashes the file of a folder without the dot
+        if fallback_folder:
+            move_to_fallback_folder(path, fallback_folder)
+            return
+        raise TrashUnavailable(
+            "the Recycle Bin can't take a file from a folder whose name ends in a dot or a space, so the original was kept"
+        )
     try:
         from send2trash import send2trash
     except ImportError as exc:
@@ -269,7 +278,7 @@ def trash_with_retries(
             except TrashUnavailable:
                 raise
             except TrashError:
-                if not os.path.lexists(plain):
+                if not os.path.lexists(literal(plain)):
                     return
                 if attempt == attempts - 1:
                     raise

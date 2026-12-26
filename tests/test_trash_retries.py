@@ -8,6 +8,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from redactor_common.core import trash  # noqa: E402
+from redactor_common.core.long_paths import literal  # noqa: E402
 from redactor_common.core.trash import (  # noqa: E402
     TrashError, TrashUnavailable, move_to_trash_retrying, trash_with_retries,
 )
@@ -162,3 +163,23 @@ def test_move_to_trash_raises_unavailable_on_an_unreliable_drive(tmp_path, monke
     with pytest.raises(TrashUnavailable):
         trash.move_to_trash(path)
     assert os.path.exists(path)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the dot is only dropped on Windows")
+@pytest.mark.parametrize("fallback", [False, True])
+def test_a_file_in_a_folder_ending_in_a_dot_is_kept_or_goes_to_the_fallback(tmp_path, monkeypatch, fallback):
+    """Windows reads 'R.E.M.' as 'R.E.M': the bin took the note of that other folder, and a failure looked like success."""
+    monkeypatch.setattr(trash, "trash_is_reliable", lambda p: True)
+    paths = [str(tmp_path / name / "artist.md") for name in ("R.E.M.", "R.E.M")]
+    for p in paths:
+        os.makedirs(literal(os.path.dirname(p)))
+        with open(literal(p), "w") as handle:
+            handle.write(p)
+    if fallback:
+        move_to_trash_retrying(paths[0], str(tmp_path / "Backup"))
+        moved = [os.path.join(d, f) for d, _, files in os.walk("\\\\?\\" + str(tmp_path / "Backup")) for f in files]
+        assert len(moved) == 1 and os.path.dirname(moved[0]).endswith("R.E.M.")
+    else:
+        with pytest.raises(TrashUnavailable, match="ends in a dot"):
+            move_to_trash_retrying(paths[0], delay=0)
+    assert os.path.exists(literal(paths[0])) is not fallback and os.path.exists(paths[1])

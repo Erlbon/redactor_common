@@ -2,6 +2,11 @@
 
 The versions of redactor_common, newest first. The tag of a version has `-` in place of `#`.
 
+## 2026-12-26#02
+
+- `core/trash.py`: a file in a folder whose name ends in a dot or a space, such as `R.E.M.`, no longer goes to the Recycle Bin. Windows drops the dot, so the bin found nothing or took the file of a folder `R.E.M` beside it, and `trash_with_retries` called the first a success.
+- That file is now kept, with a plain message (`TrashUnavailable`), or goes to the fallback folder if one is set.
+
 ## 2026-12-26#01
 
 - Clearer messages in the shared dialogs: duplicates, overwrite review, list management, folder notes, rename and undo.
