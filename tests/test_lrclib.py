@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from local_server import PatientHTTPServer
+
 from redactor_common.core.lrclib import (
     LrcLine,
     LrclibClient,
@@ -452,7 +454,7 @@ def test_real_http_server_busy_on_get_ok_on_search():
             self.end_headers()
             self.wfile.write(body)
 
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    server = PatientHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         import redactor_common.core.lrclib as mod

@@ -10,6 +10,8 @@ import urllib.request
 
 import pytest
 
+from local_server import PatientHTTPServer
+
 from redactor_common.core.lookup_client import (
     SafeRedirects,
     SameSiteRedirects,
@@ -45,7 +47,7 @@ class _Server:
             def log_message(self, *args):
                 pass
 
-        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.httpd = PatientHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.httpd.server_address[1]
         self.base = f"http://127.0.0.1:{self.port}"
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
