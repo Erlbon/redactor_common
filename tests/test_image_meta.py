@@ -27,6 +27,8 @@ ALL_FIELDS = {
     "people": ["Captain Smith", "Åse Nordby"],
     "place": "Kristiansand, Norway",
     "source_url": "https://example.org/a?b=1&c=2",
+    "site": "Harbour Archive",
+    "series": "Ports of the North",
     "notes": "Scanned from the Vol. II plate.",
 }
 

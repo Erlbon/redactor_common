@@ -38,6 +38,8 @@ TEMP_NAMES = [
     ".mp3redactor-redact-k2j3h4.mp3",      # mp3redactor's REDACT_SCRATCH_PREFIX scratch
     ".mp3redactor-abc123.tmp",             # mp3redactor tag_writer scratch
     ".videoredactor-abc123.tmp",           # videoredactor mp4_backend scratch
+    ".1a2b3c4d.redact-new",                # core/file_swap
+    ".1a2b3c4d.redact-old",
     ".1a2b3c4d.part",                      # core/move_plan verified cross-volume copy
 ]
 
@@ -63,6 +65,7 @@ LEGIT_NAMES = [
     "Kill.Bill.Part.mkv",           # a real name: the conversion markers are redact-part / redact-resize
     "Movie.part.mkv",
     "Movie.resize.mp4",
+    "1a2b3c4d.redact-new",
     "1a2b3c4d.part",                # the move copy is hidden
     ".1a2b3c4d.parts",
 ]

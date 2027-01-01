@@ -22,6 +22,8 @@ exists, so other programs see them too:
                                                  such as "1912" or "1912-04"
                                                  are allowed)
     people       Iptc4xmpExt:PersonInImage      (bag)
+    site         photoshop:Source               (text, the IPTC "Source")
+    series       prism:seriesTitle              (text, PRISM basic 3.0)
     place        Iptc4xmpCore:Location          (text)
     source_url   dossier:sourceUrl              (custom namespace)
     notes        dossier:notes                  (custom namespace)
@@ -34,7 +36,8 @@ makes a write REFUSE rather than silently drop data.
 Safety: writing is all-or-nothing. The new file is built beside the original,
 checked (the image data must be byte-for-byte unchanged and the fields must
 read back as written), and swapped in with pipeline.commit_in_place(), which
-never loses the original.
+never loses the original. That makes it another file, with the old one in the
+Recycle Bin; to edit tags in a picture the user keeps, use image_tags.save_tags().
 
 Formats are recognised by their magic bytes, never by the file extension.
 Not supported (raise ImageMetaError): BigTIFF, animated-image frame
@@ -64,6 +67,7 @@ NS_XMP = "http://ns.adobe.com/xap/1.0/"
 NS_PHOTOSHOP = "http://ns.adobe.com/photoshop/1.0/"
 NS_IPTC_CORE = "http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/"
 NS_IPTC_EXT = "http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+NS_PRISM = "http://prismstandard.org/namespaces/basic/3.0/"
 NS_DOSSIER = "https://github.com/Erlbon/dossier/ns/1.0/"
 NS_XML = "http://www.w3.org/XML/1998/namespace"
 
@@ -77,6 +81,7 @@ _PREFIXES = {
     NS_PHOTOSHOP: "photoshop",
     NS_IPTC_CORE: "Iptc4xmpCore",
     NS_IPTC_EXT: "Iptc4xmpExt",
+    NS_PRISM: "prism",
     NS_DOSSIER: "dossier",
     "http://ns.adobe.com/xap/1.0/rights/": "xmpRights",
     "http://ns.adobe.com/xap/1.0/mm/": "xmpMM",
@@ -90,6 +95,7 @@ _PREFIXES = {
     "http://ns.microsoft.com/photo/1.2/": "MP",
     "http://www.metadataworkinggroup.com/schemas/regions/": "mwg-rs",
     "http://ns.adobe.com/xmp/sType/Area#": "stArea",
+    "http://ns.adobe.com/xap/1.0/sType/Dimensions#": "stDim",
     "http://ns.adobe.com/xap/1.0/g/img/": "xmpGImg",
     "http://www.w3.org/1999/xhtml": "xhtml",
 }
@@ -125,6 +131,8 @@ FIELDS: dict[str, FieldSpec] = {
     "rating": FieldSpec(NS_XMP, "Rating", KIND_INT),
     "date": FieldSpec(NS_PHOTOSHOP, "DateCreated", KIND_TEXT),
     "people": FieldSpec(NS_IPTC_EXT, "PersonInImage", KIND_BAG),
+    "site": FieldSpec(NS_PHOTOSHOP, "Source", KIND_TEXT),
+    "series": FieldSpec(NS_PRISM, "seriesTitle", KIND_TEXT),
     "place": FieldSpec(NS_IPTC_CORE, "Location", KIND_TEXT),
     "source_url": FieldSpec(NS_DOSSIER, "sourceUrl", KIND_TEXT),
     "notes": FieldSpec(NS_DOSSIER, "notes", KIND_TEXT),
@@ -654,6 +662,72 @@ def _get_exif_blob(data: bytes, fmt: str) -> bytes | None:
     return data  # TIFF is itself the EXIF container
 
 
+_ORIENTATION_IN_XMP = re.compile(rb'tiff:Orientation(?:="|>)([0-9])')
+
+
+def _tiff_number(data: bytes, entries: list[tuple[int, int, int, bytes]], tag: int, endian: str) -> int | None:
+    """The first value of a SHORT or LONG tag."""
+    for entry in entries:
+        if entry[0] == tag and entry[1] in (3, 4) and entry[2]:
+            raw = _tiff_value_bytes(data, entry, endian)
+            if raw:
+                return struct.unpack(endian + "HI"[entry[1] - 3], raw[: (2, 4)[entry[1] - 3]])[0]
+    return None
+
+
+def _tiff_first_ifd(data: bytes) -> tuple[list[tuple[int, int, int, bytes]], str]:
+    endian = _tiff_endian(data)
+    if len(data) < 8:
+        raise ImageMetaError("Damaged TIFF: truncated.")
+    return _tiff_ifd(data, struct.unpack(endian + "I", data[4:8])[0], endian)[0], endian
+
+
+def _stored_size(data: bytes, fmt: str) -> tuple[int, int]:
+    if fmt == FORMAT_JPEG:
+        for seg in _jpeg_segments(data):
+            payload = _jpeg_payload(data, seg)
+            if 0xC0 <= seg[0] <= 0xCF and seg[0] not in (0xC4, 0xC8, 0xCC) and len(payload) >= 5:  # a frame header
+                height, width = struct.unpack(">HH", payload[1:5])
+                return width, height
+        raise ImageMetaError("Damaged JPEG: no image size.")
+    if fmt == FORMAT_PNG:
+        if data[12:16] != b"IHDR" or len(data) < 24:
+            raise ImageMetaError("Damaged PNG: no image size.")
+        width, height = struct.unpack(">II", data[16:24])
+        return width, height
+    if fmt == FORMAT_WEBP:
+        chunks = _webp_chunks(data)
+        for fourcc, payload in chunks:
+            if fourcc == b"VP8X" and len(payload) >= 10:
+                return int.from_bytes(payload[4:7], "little") + 1, int.from_bytes(payload[7:10], "little") + 1
+        return _webp_canvas(chunks)[:2]
+    entries, endian = _tiff_first_ifd(data)
+    size = _tiff_number(data, entries, 256, endian), _tiff_number(data, entries, 257, endian)
+    if None in size:
+        raise ImageMetaError("Damaged TIFF: no image size.")
+    return size  # type: ignore[return-value]
+
+
+def read_shape_bytes(data: bytes) -> tuple[int, int, int]:
+    """(width, height, orientation) of the picture as stored. The orientation
+    is the camera's "turned" mark, 1 to 8 (1: upright; 5 to 8: shown with
+    width and height exchanged), from EXIF, or from the XMP when EXIF has none."""
+    fmt = detect_format(data)
+    width, height = _stored_size(data, fmt)
+    turned = None
+    blob = _get_exif_blob(data, fmt)
+    if blob:
+        try:
+            entries, endian = _tiff_first_ifd(blob)
+            turned = _tiff_number(blob, entries, 0x0112, endian)
+        except (ImageMetaError, struct.error):
+            pass
+    if turned is None:
+        found = _ORIENTATION_IN_XMP.search(_GET_XMP[fmt](data) or b"")
+        turned = int(found.group(1)) if found else 1
+    return width, height, turned if 1 <= turned <= 8 else 1
+
+
 def _payload_signature(data: bytes, fmt: str, original_len: int | None = None) -> bytes:
     """What must be identical before and after a metadata write: everything
     except the XMP packet and the bookkeeping that points at it."""
@@ -901,6 +975,12 @@ def _is_empty(root: ET.Element) -> bool:
     return True
 
 
+def clean_field(key: str, value: Any) -> Any:
+    """`value` as it will be stored in the field `key`, None for empty. Raises
+    ValueError, with a message fit to show, when the field cannot hold it."""
+    return _normalise(key, value)
+
+
 def copy_meta_bytes(src: bytes, dst: bytes) -> bytes:
     """`dst` carrying `src`'s XMP packet unchanged (for a resized or converted
     copy of an image). The formats may differ. EXIF is not carried over."""
@@ -923,6 +1003,12 @@ def _verify(old: bytes, new: bytes, expected: Mapping[str, Any]) -> tuple[bool, 
         elif got.get(key) != want:
             return False, f"{key} did not read back as written"
     return True, ""
+
+
+def verify_edit(old: bytes, new: bytes, expected: Mapping[str, Any]) -> tuple[bool, str]:
+    """(True, "") when `new` is `old` with only its XMP changed and the fields
+    in `expected` read back as given; otherwise (False, why)."""
+    return _verify(old, new, expected)
 
 
 # --- public API on files --------------------------------------------------------

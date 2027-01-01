@@ -2,6 +2,17 @@
 
 The versions of redactor_common, newest first. The tag of a version has `-` in place of `#`.
 
+## 2027-01-01#01
+
+Promoted from imageredactor, for any app that edits the tags inside pictures:
+
+- New `core/image_tags.py`: `read_tags`, `read_faces` and `save_tags`. A save keeps the picture's own permissions, dates and extra streams, sends nothing to the Recycle Bin, and refuses when another program changed the same tags meanwhile.
+- New `core/file_swap.py`: `swap_bytes` gives a file new contents, all or nothing, without making it another file.
+- New `core/face_regions.py`: whose face is where, in the standard form other photo programs use (XMP mwg-rs).
+- `core/image_meta.py`: two more fields, `site` (`photoshop:Source`) and `series` (`prism:seriesTitle`), and `read_shape_bytes`, `clean_field` and `verify_edit`. `read_meta` therefore also returns the two fields when a picture has them. `write_meta` works as before.
+- Fixed on the way: faces saved in a JPEG with more than 256 KB before its tags were not found.
+- `core/temp_names.py` knows the temp names of `file_swap`.
+
 ## 2026-12-26#02
 
 - `core/trash.py`: a file in a folder whose name ends in a dot or a space, such as `R.E.M.`, no longer goes to the Recycle Bin. Windows drops the dot, so the bin found nothing or took the file of a folder `R.E.M` beside it, and `trash_with_retries` called the first a success.

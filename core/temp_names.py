@@ -20,6 +20,8 @@ listed. The family's markers, and who writes them:
                               hidden scratch files made with that prefix, e.g.
                               mp3redactor's ".mp3redactor-redact-*.mp3",
                               ".mp3redactor-*.tmp", ".videoredactor-*.tmp"
+- ``.<8 hex>.redact-new`` / ``.<8 hex>.redact-old``
+                              core/file_swap, while it gives a file new contents
 - ``.<8 hex>.part``           core/move_plan's verified cross-volume copy
 - ``<stem>.repairing<ext>`` / ``<stem>.partial<ext>``
                               videoredactor's repair and remux/convert output
@@ -44,6 +46,7 @@ FAMILY_PATTERNS: tuple[Pattern[str], ...] = (
     re.compile(r"^\..+\.redact-[0-9a-f]{8}\.[^.]+$", _FLAGS),
     # any app's prefix, and the bare ".redactor-" audio_write uses by default (2026-11-27, review card 10)
     re.compile(r"^\.[a-z0-9]*redactor-.+$", _FLAGS),
+    re.compile(r"^\.[0-9a-f]{8}\.redact-(?:new|old)$", _FLAGS),
     re.compile(r"^\.[0-9a-f]{8}\.part$", _FLAGS),
     re.compile(r"^.+\.(?:repairing|partial)\.[^.]+$", _FLAGS),
     re.compile(r"^.+\.redact-(?:part|resize)\.[^.]+$", _FLAGS),
