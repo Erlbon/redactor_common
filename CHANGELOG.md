@@ -2,6 +2,13 @@
 
 The versions of redactor_common, newest first. The tag of a version has `-` in place of `#`.
 
+## 2026-09-04#10
+
+- Tags in AVIF pictures (also animated ones) and SVG drawings: `image_meta`, `image_tags` and `face_regions` read and write them like the other kinds. New `core/image_avif.py` and `core/image_svg.py`.
+- AVIF: the picture data is never touched; places in the file are moved along. `read_shape_bytes` gives the size as shown, always upright.
+- SVG: only the `x:xmpmeta` element in `<metadata>` changes, every other byte stays. UTF-16 and compressed SVG (.svgz) are refused.
+- `ImageMetaError` now lives in `core/image_error.py`; `image_meta.ImageMetaError` is the same class.
+
 ## 2027-01-01#01
 
 Promoted from imageredactor, for any app that edits the tags inside pictures:

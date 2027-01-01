@@ -2,7 +2,7 @@
 redactor_common/core/image_meta.py
 
 Embedded metadata for image files: read and write XMP inside JPEG, PNG,
-WebP and TIFF, and read EXIF. Qt-free and dependency-free (pure Python, no
+WebP, TIFF, AVIF (image_avif) and SVG (image_svg), and read EXIF. Qt-free and dependency-free (pure Python, no
 Pillow, no ExifTool), so it ships in every app's exe and stays portable.
 
 Why XMP: it is the one standard that is extensible, UTF-8 and read by
@@ -41,7 +41,7 @@ Recycle Bin; to edit tags in a picture the user keeps, use image_tags.save_tags(
 
 Formats are recognised by their magic bytes, never by the file extension.
 Not supported (raise ImageMetaError): BigTIFF, animated-image frame
-metadata, AVIF/HEIC/JPEG XL (a later step).
+metadata, HEIC/JPEG XL (a later step), compressed SVG (.svgz).
 """
 
 from __future__ import annotations
@@ -55,6 +55,8 @@ import zlib
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
+from redactor_common.core import image_avif, image_svg
+from redactor_common.core.image_error import ImageMetaError
 from redactor_common.core.pipeline import CommitResult, commit_in_place
 from redactor_common.core.trash import move_to_trash
 
@@ -148,11 +150,8 @@ FORMAT_JPEG = "jpeg"
 FORMAT_PNG = "png"
 FORMAT_WEBP = "webp"
 FORMAT_TIFF = "tiff"
-
-
-class ImageMetaError(Exception):
-    """The file is not a supported image, is damaged, or its metadata cannot be
-    edited safely. The message is fit to show to the user."""
+FORMAT_AVIF = "avif"
+FORMAT_SVG = "svg"
 
 
 # --- format detection ---------------------------------------------------------
@@ -170,7 +169,13 @@ def detect_format(data: bytes) -> str:
         return FORMAT_TIFF
     if data[:4] in (b"II+\x00", b"MM\x00+"):
         raise ImageMetaError("BigTIFF files are not supported.")
-    raise ImageMetaError("Not a supported image (JPEG, PNG, WebP or TIFF).")
+    if image_avif.is_avif(data):
+        return FORMAT_AVIF
+    if image_svg.is_svg(data):
+        return FORMAT_SVG
+    if data[:4] in (b"\xff\xfe<\x00", b"\xfe\xff\x00<"):
+        raise ImageMetaError("An SVG in UTF-16 cannot hold tags here; save it as UTF-8 first.")
+    raise ImageMetaError("Not a supported image (JPEG, PNG, WebP, TIFF, AVIF or SVG).")
 
 
 # --- JPEG ---------------------------------------------------------------------
@@ -643,12 +648,16 @@ _GET_XMP: dict[str, Callable[[bytes], bytes | None]] = {
     FORMAT_PNG: _png_get_xmp,
     FORMAT_WEBP: _webp_get_xmp,
     FORMAT_TIFF: _tiff_get_xmp,
+    FORMAT_AVIF: image_avif.get_xmp,
+    FORMAT_SVG: image_svg.get_xmp,
 }
 _SET_XMP: dict[str, Callable[[bytes, bytes | None], bytes]] = {
     FORMAT_JPEG: _jpeg_set_xmp,
     FORMAT_PNG: _png_set_xmp,
     FORMAT_WEBP: _webp_set_xmp,
     FORMAT_TIFF: _tiff_set_xmp,
+    FORMAT_AVIF: image_avif.set_xmp,
+    FORMAT_SVG: image_svg.set_xmp,
 }
 
 
@@ -659,6 +668,10 @@ def _get_exif_blob(data: bytes, fmt: str) -> bytes | None:
         return _png_get_exif(data)
     if fmt == FORMAT_WEBP:
         return _webp_get_exif(data)
+    if fmt == FORMAT_AVIF:
+        return image_avif.get_exif(data)
+    if fmt == FORMAT_SVG:
+        return None
     return data  # TIFF is itself the EXIF container
 
 
@@ -701,6 +714,10 @@ def _stored_size(data: bytes, fmt: str) -> tuple[int, int]:
             if fourcc == b"VP8X" and len(payload) >= 10:
                 return int.from_bytes(payload[4:7], "little") + 1, int.from_bytes(payload[7:10], "little") + 1
         return _webp_canvas(chunks)[:2]
+    if fmt == FORMAT_AVIF:
+        return image_avif.size(data)
+    if fmt == FORMAT_SVG:
+        return image_svg.size(data)
     entries, endian = _tiff_first_ifd(data)
     size = _tiff_number(data, entries, 256, endian), _tiff_number(data, entries, 257, endian)
     if None in size:
@@ -714,6 +731,8 @@ def read_shape_bytes(data: bytes) -> tuple[int, int, int]:
     width and height exchanged), from EXIF, or from the XMP when EXIF has none."""
     fmt = detect_format(data)
     width, height = _stored_size(data, fmt)
+    if fmt in (FORMAT_AVIF, FORMAT_SVG):  # always handed out upright: a mark in the EXIF or XMP counts for nothing here
+        return width, height, 1
     turned = None
     blob = _get_exif_blob(data, fmt)
     if blob:
@@ -737,6 +756,10 @@ def _payload_signature(data: bytes, fmt: str, original_len: int | None = None) -
         # Only appended to (the old XMP bytes are blanked); IFD0's offset (bytes 4-8) is the one allowed change.
         blanked = _tiff_blank_xmp(data)
         return blanked[:4] + blanked[8:original_len] if original_len is not None else blanked[:4] + blanked[8:]
+    if fmt == FORMAT_AVIF:
+        return image_avif.signature(data)
+    if fmt == FORMAT_SVG:
+        return image_svg.signature(data)
     return _SET_XMP[fmt](data, None)
 
 
